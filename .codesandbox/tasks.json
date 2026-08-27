@@ -1,0 +1,29 @@
+{
+  "$schema": "https://codesandbox.io/schemas/tasks.json",
+  "setupTasks": [
+    {
+      "name": "Install dependencies",
+      "command": "pnpm install"
+    }
+  ],
+  "tasks": {
+    "dev": {
+      "name": "Dev server",
+      "command": "pnpm dev",
+      "runAtStart": true,
+      "preview": {
+        "port": 5173
+      }
+    },
+    "build": {
+      "name": "Build",
+      "command": "pnpm build",
+      "runAtStart": false
+    },
+    "lint": {
+      "name": "Lint",
+      "command": "pnpm lint",
+      "runAtStart": false
+    }
+  }
+}

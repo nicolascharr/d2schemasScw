@@ -1,0 +1,126 @@
+@import "tailwindcss";
+/* Inter / JetBrains, served from Scaleway's own font CDN (the package's default export). */
+@import "@ultraviolet/fonts/fonts.css";
+/* Ultraviolet design tokens as CSS custom properties — see scripts/build-uv-theme.ts. */
+@import "./generated/uv-theme.css";
+
+/* Manual class-based dark mode: <html class="dark"> toggled by ThemeContext.
+   `.dark` is also the selector uv-theme.css redefines its tokens under, so
+   every mapping below flips to the console *darker* theme with it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * The app chrome's entire visual vocabulary, mapped onto Tailwind's namespaces
+ * from Ultraviolet tokens — no raw hex, size or radius anywhere in the
+ * components. `inline` keeps the `var(--uv-*)` reference in the generated
+ * utility rather than resolving it, so a single `.dark` toggle re-themes
+ * everything.
+ *
+ * Naming: `neutral*`/`primary*`/`danger*` are surfaces (background tokens),
+ * `line*` are borders, `content*` is text, `icon*` is iconography.
+ */
+@theme inline {
+  /* Surfaces — colors.<family>.background* */
+  --color-neutral: var(--uv-color-neutral-background);
+  --color-neutral-weak: var(--uv-color-neutral-background-weak);
+  --color-neutral-hover: var(--uv-color-neutral-background-hover);
+  --color-neutral-weak-hover: var(--uv-color-neutral-background-weak-hover);
+  --color-neutral-strong: var(--uv-color-neutral-background-strong);
+  /* Inverted surface — the only one that stays dark in light mode, used for scrims. */
+  --color-neutral-stronger: var(--uv-color-neutral-background-stronger);
+  --color-primary: var(--uv-color-primary-background);
+  --color-primary-hover: var(--uv-color-primary-background-hover);
+  --color-primary-strong: var(--uv-color-primary-background-strong);
+  --color-primary-strong-hover: var(--uv-color-primary-background-strong-hover);
+  --color-danger: var(--uv-color-danger-background);
+  --color-danger-hover: var(--uv-color-danger-background-hover);
+  --color-danger-strong: var(--uv-color-danger-background-strong);
+  --color-danger-strong-hover: var(--uv-color-danger-background-strong-hover);
+
+  /* Borders — colors.<family>.border* */
+  --color-line: var(--uv-color-neutral-border);
+  --color-line-weak: var(--uv-color-neutral-border-weak);
+  --color-line-strong: var(--uv-color-neutral-border-strong);
+  --color-line-primary: var(--uv-color-primary-border);
+  --color-line-danger: var(--uv-color-danger-border);
+
+  /* Text — colors.<family>.text* */
+  --color-content: var(--uv-color-neutral-text);
+  --color-content-weak: var(--uv-color-neutral-text-weak);
+  --color-content-strong: var(--uv-color-neutral-text-strong);
+  --color-content-disabled: var(--uv-color-neutral-text-disabled);
+  --color-content-primary: var(--uv-color-primary-text);
+  --color-content-primary-strong: var(--uv-color-primary-text-strong);
+  --color-content-danger: var(--uv-color-danger-text);
+  --color-content-danger-strong: var(--uv-color-danger-text-strong);
+
+  /* Icons — colors.<family>.icon* */
+  --color-icon: var(--uv-color-neutral-icon);
+  --color-icon-weak: var(--uv-color-neutral-icon-weak);
+  --color-icon-primary: var(--uv-color-primary-icon);
+
+  /* Radii — radii.* */
+  --radius-none: var(--uv-radius-none);
+  --radius-small: var(--uv-radius-small);
+  --radius-default: var(--uv-radius-default);
+  --radius-large: var(--uv-radius-large);
+  --radius-xlarge: var(--uv-radius-xlarge);
+  --radius-xxlarge: var(--uv-radius-xxlarge);
+  --radius-circle: var(--uv-radius-circle);
+
+  /*
+   * Spacing — space.*. This deliberately overrides Tailwind's own numeric
+   * scale (0.25rem steps) with Ultraviolet's (0.5rem steps), so `p-2`/`gap-1`
+   * in the markup *are* DS spacing tokens rather than coincidental values.
+   */
+  --spacing-0: var(--uv-space-0);
+  --spacing-0\.25: var(--uv-space-0_25);
+  --spacing-0\.5: var(--uv-space-0_5);
+  --spacing-1: var(--uv-space-1);
+  --spacing-1\.5: var(--uv-space-1_5);
+  --spacing-2: var(--uv-space-2);
+  --spacing-3: var(--uv-space-3);
+  --spacing-4: var(--uv-space-4);
+  --spacing-5: var(--uv-space-5);
+  --spacing-6: var(--uv-space-6);
+  --spacing-7: var(--uv-space-7);
+  --spacing-8: var(--uv-space-8);
+  --spacing-9: var(--uv-space-9);
+  --spacing-10: var(--uv-space-10);
+
+  /* Typography — typography.* */
+  --font-sans: var(--uv-font-sans);
+  --font-mono: var(--uv-font-mono);
+  --text-caption: var(--uv-text-caption-size);
+  --text-caption--line-height: var(--uv-text-caption-line-height);
+  --text-body-small: var(--uv-text-body-small-size);
+  --text-body-small--line-height: var(--uv-text-body-small-line-height);
+  --text-body: var(--uv-text-body-size);
+  --text-body--line-height: var(--uv-text-body-line-height);
+  --text-heading-small: var(--uv-text-heading-small-size);
+  --text-heading-small--line-height: var(--uv-text-heading-small-line-height);
+  --text-code: var(--uv-text-code-size);
+  --text-code--line-height: var(--uv-text-code-line-height);
+
+  /* Font weights — typography.*.weight */
+  --font-weight-regular: var(--uv-text-body-weight);
+  --font-weight-medium: var(--uv-text-body-strong-weight);
+  --font-weight-semibold: var(--uv-text-body-small-stronger-weight);
+
+  /* Elevation — shadows.* */
+  --shadow-menu: var(--uv-shadow-menu);
+  --shadow-modal: var(--uv-shadow-modal);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--uv-font-sans);
+  font-size: var(--uv-text-body-size);
+  line-height: var(--uv-text-body-line-height);
+}
