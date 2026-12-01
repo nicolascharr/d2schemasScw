@@ -32,3 +32,8 @@ src/generated/
 
 # Downloaded from Google Fonts by scripts/build-fonts.ts
 public/fonts/
+
+# Local reference copy of the Ultraviolet design system (scaleway/ultraviolet),
+# kept next to the app to browse its tokens. The app reads them from the
+# published @ultraviolet/* packages instead, so it is never committed.
+ultraviolet/
