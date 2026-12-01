@@ -18,6 +18,7 @@ Sibling project: `scw-mermaid` does the same thing for Mermaid `architecture-bet
 - A diagram theme picker: Scaleway's own purple-branded theme (default, follows the app's light/dark toggle automatically) or any of D2's ~20 built-in numbered themes
 - App chrome, diagram and editor are all drawn from [`@ultraviolet/themes`](https://www.npmjs.com/package/@ultraviolet/themes) and typeset in Inter — see [Design system](#design-system) and [Fonts](#fonts) below
 - Diagram state (source, theme, sketch mode) is encoded in the URL for sharing. Theme/layout settings are kept out of the editable source itself — they're prepended only at compile time — so the editor stays free of a multi-line color block and "Copy code" gives back a clean diagram (shapes/connections only, not the Scaleway color theme)
+- A colour palette beyond the primary purple — `class: info`, `class: success-edge`, `class: [secondary-outline; dashed]`, ... — drawn from Ultraviolet's neutral, info, success, warning, danger and secondary ramps (see [Colour palette](#colour-palette))
 - ~190 Scaleway icons (compute, storage, network, database, security, ...) available as `icon: scw:icon-name` in diagrams
 
 ## Documentation
@@ -208,6 +209,10 @@ to remove and distinguishes two cases:
 - an edge that merely **passes** through can't be helped; re-routing is elk's job. That container
   keeps the height D2 gave it.
 
+An end only counts as anchored when it sits on *this* container's border; one further up the band
+belongs to something inside. Endpoints moved by a child's trim are updated in the cached route geometry too, so the parent's trim
+sees them where they now are rather than shifting them a second time.
+
 ### Headers above the connections
 
 D2 emits every connection after every shape, so a line entering a container is painted over its
@@ -230,6 +235,40 @@ registers it under a base32-encoded id while referencing it by the raw shape id,
 never resolves and the corners stay square. Rather than patch around that, the rect is replaced by a
 path rounded to the same `borderRadius` — inset by half the body's stroke, or it paints over the
 inner half of the border it sits on.
+
+### Colour palette
+
+Purple alone can't tell a reader which part is managed and which is theirs, or which branch of a
+decision tree means "no". So beyond the primary ramp, every diagram gets a set of D2 **classes**,
+one per Ultraviolet sentiment, prepended with the rest of the style:
+
+| Class | Paints | Typical use |
+| --- | --- | --- |
+| `<family>` | tinted fill, coloured title | a region (prod / staging), a node set apart (`neutral` for users, the internet) |
+| `<family>-strong` | solid fill, DS-paired text | emphasis |
+| `<family>-outline` | coloured border, no fill | a zone drawn around a group ("Public cloud" / "Private cloud") |
+| `<family>-edge` | coloured line and label | a kind of traffic, a yes (`success-edge`) / no (`danger-edge`) branch |
+| `dashed` | dashed stroke | combine with any of the above: `class: [info-edge; dashed]` |
+
+`<family>` is one of `primary`, `secondary`, `neutral`, `info`, `success`, `warning`, `danger`.
+The **Color palette (reference)** example shows every class; the other `(colors)` examples show them
+in context.
+
+How it's wired, in `src/lib/scwGraphTheme.ts` (`scwPaletteStyles`) and `d2Config.ts`:
+
+- Every value is a DS token for the current theme (light or darker), resolved at compile time —
+  fills from `background` / `backgroundStrong`, text from the family's matching `text` / `textStrong`,
+  zone borders from the saturated `borderStrong`, and connections from `border`, which is the
+  higher-contrast step as a 2px line (`warning.borderStrong` is a pale yellow that vanishes on white).
+  Neutral is special-cased: its tint is `backgroundStrong` grey and *strong* is `backgroundStronger`.
+- The classes are emitted for every diagram theme, so a diagram that uses them still compiles after
+  switching to a numbered D2 theme. A `classes` block in the user's own source merges with them.
+- A container normally loses its outline (`stroke-width: 0`). That explicit field would outrank a
+  class, so containers carrying an `*-outline` class are skipped — the first compile pass reads each
+  shape's `classes` to know.
+- D2 appends a shape's classes to its SVG group's `class` list, so `svgLayout.ts` finds groups with
+  `[class~=…]` rather than an exact match, and a container header's halo falls back to the hex fill
+  D2 wrote when there's no `fill-<slot>` class (a transparent outline zone gets no halo).
 
 **Container icons should be product icons.** Category icons (`scw:cat-*`) come from a different token
 family with no badge behind the glyph, so one at the head of a container reads as a different kind of

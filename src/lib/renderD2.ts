@@ -11,7 +11,7 @@ import {
 } from './d2Config'
 import { loadDiagramFonts } from './diagramFonts'
 import { resolveScwIcons } from './scwIcons'
-import { SCW_DIAGRAM_GEOMETRY } from './scwGraphTheme'
+import { isOutlineClass, SCW_DIAGRAM_GEOMETRY } from './scwGraphTheme'
 import { layoutDiagram } from './svgLayout'
 import type { Theme } from './theme'
 
@@ -55,6 +55,7 @@ function readShapes(shapes: Shape[]): ShapePlan[] {
       id: shape.id,
       isContainer: ids.some((other) => other.startsWith(`${shape.id}.`)),
       hasIcon: Boolean(shape.icon),
+      outlined: (shape.classes ?? []).some(isOutlineClass),
       width: shape.width,
     }))
 }

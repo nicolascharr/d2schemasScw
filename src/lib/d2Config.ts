@@ -1,5 +1,5 @@
 import { DEFAULT_DIAGRAM_THEME, type DiagramTheme } from './d2Themes'
-import { SCW_DIAGRAM_GEOMETRY, scwThemeColors } from './scwGraphTheme'
+import { SCW_DIAGRAM_GEOMETRY, scwPaletteStyles, scwThemeColors } from './scwGraphTheme'
 
 export interface D2Config {
   diagramTheme: DiagramTheme
@@ -38,6 +38,22 @@ function globbed(attribute: string, value: string | number): string[] {
   )
 }
 
+/**
+ * The palette as a D2 `classes` block (see `scwPaletteStyles`). Emitted for
+ * every diagram theme, not just Scaleway's, so a diagram that uses
+ * `class: info` still compiles after switching to a numbered theme. A
+ * `classes` block in the user's own source merges with this one.
+ */
+function formatPaletteClasses(uiTheme: 'light' | 'dark'): string {
+  const classes = Object.entries(scwPaletteStyles(uiTheme)).map(([name, style]) => {
+    const fields = Object.entries(style)
+      .map(([key, value]) => `${key}: ${typeof value === 'number' ? value : `"${value}"`}`)
+      .join('; ')
+    return `  ${name}: { style: { ${fields} } }`
+  })
+  return `classes: {\n${classes.join('\n')}\n}`
+}
+
 function formatColors(colors: Record<string, string>): string {
   return Object.entries(colors)
     .map(([key, value]) => `        ${key}: "${value}"`)
@@ -50,6 +66,8 @@ export interface ShapePlan {
   /** Has at least one child, i.e. D2 draws it as a container. */
   isContainer: boolean
   hasIcon: boolean
+  /** Carries a `*-outline` palette class, so it keeps its border. */
+  outlined: boolean
   /** The width D2 auto-sized it to, from its label. */
   width: number
 }
@@ -166,8 +184,10 @@ function buildStyleRules(layout: DiagramLayout): string[] {
     if (shape.isContainer) {
       // A container reads as a region, not an object: its fill already
       // separates it from the canvas, and an outline around it only competes
-      // with the borders of the nodes inside.
-      rules.push(`${shape.id}.style.stroke-width: 0`)
+      // with the borders of the nodes inside. An `*-outline` palette class is
+      // the opposite request — a zone drawn by its border alone — and an
+      // explicit field here would outrank the class, so those keep theirs.
+      if (!shape.outlined) rules.push(`${shape.id}.style.stroke-width: 0`)
 
       // Every container title is set like the product names below it, icon or
       // not — D2's default grows the type with the nesting level, which made
@@ -241,6 +261,7 @@ export function buildConfigPrelude(
 ${lines.map((l) => `    ${l}`).join('\n')}
   }
 }
+${formatPaletteClasses(uiTheme)}
 ${buildStyleRules(layout).join('\n')}
 `
 }

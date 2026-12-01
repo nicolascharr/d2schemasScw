@@ -114,20 +114,27 @@ function routingInBand(routes: Route[], box: Box, height: number) {
   const oldBottom = box.y + box.height
   const inColumn = (p: Point) =>
     p.x >= box.x - ANCHOR_TOLERANCE && p.x <= box.x + box.width + ANCHOR_TOLERANCE
+  const onBorder = (p: Point) => Math.abs(p.y - oldBottom) <= ANCHOR_TOLERANCE
 
-  const anchored: { path: Element; end: 'first' | 'last' }[] = []
+  const anchored: { route: Route; end: 'first' | 'last' }[] = []
   let blocked = false
 
-  for (const { path, points } of routes) {
+  for (const route of routes) {
+    const { points } = route
     for (const [index, point] of points.entries()) {
       if (!inColumn(point) || point.y < removedTop || point.y > oldBottom + ANCHOR_TOLERANCE) continue
 
       const end = index === 0 ? 'first' : index === points.length - 1 ? 'last' : null
       const neighbour = points[index === 0 ? 1 : points.length - 2]
-      // Only a straight vertical tail can be shortened without bending the
-      // route into something elk never drew.
-      if (end && neighbour && Math.abs(neighbour.x - point.x) < 1) anchored.push({ path, end })
-      else blocked = true
+      // Only a straight vertical tail that really ends on *this* border can be
+      // shortened without bending the route into something elk never drew. An
+      // end further up the band belongs to something inside, e.g. a nested
+      // container whose own trim already moved it.
+      if (end && neighbour && onBorder(point) && Math.abs(neighbour.x - point.x) < 1) {
+        anchored.push({ route, end })
+      } else {
+        blocked = true
+      }
     }
   }
 
@@ -150,7 +157,8 @@ function routingInBand(routes: Route[], box: Box, height: number) {
  *
  * The halo is painted with the container's own fill — taken from its
  * `fill-<slot>` class as the matching `stroke-<slot>`, so it follows the
- * light/dark switch rather than freezing one theme's colour.
+ * light/dark switch rather than freezing one theme's colour; or, for a
+ * palette class, from the hex D2 wrote for the theme it compiled against.
  */
 function raiseContainerHeaders(
   doc: Document,
@@ -167,9 +175,19 @@ function raiseContainerHeaders(
 
   for (const { icon, label, rect } of headers) {
     const fillSlot = /\bfill-([A-Z]{1,2}\d)\b/.exec(rect.getAttribute('class') ?? '')?.[1]
-    if (fillSlot) {
-      label.setAttribute('class', `${label.getAttribute('class') ?? ''} stroke-${fillSlot}`.trim())
+    // A palette class (`class: info`) fills with a plain hex rather than a
+    // theme slot. That hex was already resolved for the current theme, so it
+    // can back the halo directly. A transparent `*-outline` zone has nothing
+    // to paint a halo with, and keeps none.
+    const fillColor = rect.getAttribute('fill')
+    const paintsHalo = fillSlot || (fillColor && fillColor !== 'transparent' && fillColor !== 'none')
+    if (paintsHalo) {
       const style = (label as unknown as SVGTextElement).style
+      if (fillSlot) {
+        label.setAttribute('class', `${label.getAttribute('class') ?? ''} stroke-${fillSlot}`.trim())
+      } else if (fillColor) {
+        style.stroke = fillColor
+      }
       style.strokeWidth = `${SCW_DIAGRAM_GEOMETRY.headerHalo}px`
       style.strokeLinejoin = 'round'
       // Without this the halo is drawn over the glyphs it is meant to back.
@@ -282,7 +300,12 @@ function trimContainerFooters(doc: Document, shapes: Shape[]) {
     if (blocked) continue
 
     const lifted = container.box.height - height
-    for (const { path, end } of anchored) shiftEndpoint(path, end, -lifted)
+    for (const { route, end } of anchored) {
+      shiftEndpoint(route.path, end, -lifted)
+      // Keep the cached geometry in step, or the parent's trim would see this
+      // end where it used to be and move it a second time.
+      route.points[end === 'first' ? 0 : route.points.length - 1].y -= lifted
+    }
     container.element.setAttribute('height', String(height))
     container.box.height = height
   }
@@ -350,7 +373,9 @@ function findShapeGroup(doc: Document, id: string): Element | null {
   } catch {
     return null // non-Latin1 id; btoa can't encode it and neither did D2.
   }
-  return doc.querySelector(`g[class="${CSS.escape(encoded)}"]`)
+  // `~=` rather than `=`: a shape with a D2 class (`class: info`) gets that
+  // name appended to the group's class list, after the encoded id.
+  return doc.querySelector(`g[class~="${CSS.escape(encoded)}"]`)
 }
 
 function directChild(parent: Element | null, tag: string): Element | null {

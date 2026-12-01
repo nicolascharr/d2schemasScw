@@ -114,3 +114,103 @@ export const SCW_DIAGRAM_GEOMETRY = {
    */
   canvasPadding: rem(space['4']),
 } as const
+
+/**
+ * The colour families a diagram can opt into on top of the primary ramp above.
+ * Every one is a real Ultraviolet sentiment, so the doc team composes with the
+ * same palette the console uses — grey for the outside world, blue for data,
+ * green / red for yes / no branches, yellow for caution, pink for "managed by
+ * Scaleway", and so on.
+ */
+export const PALETTE_FAMILIES = [
+  'primary',
+  'secondary',
+  'neutral',
+  'info',
+  'success',
+  'warning',
+  'danger',
+] as const
+
+export type PaletteFamily = (typeof PALETTE_FAMILIES)[number]
+
+/**
+ * What each class suffix paints, in the order the Colors panel lists them.
+ *
+ *   <family>           weak tinted fill — a region, or a node set apart
+ *   <family>-strong    solid fill with the DS's matching text — emphasis
+ *   <family>-outline   no fill, coloured border — a zone drawn over others
+ *   <family>-edge      coloured connection (only stroke + label colour, so it
+ *                      is safe on an edge)
+ */
+export const PALETTE_VARIANTS = ['', '-strong', '-outline', '-edge'] as const
+
+export type PaletteVariant = (typeof PALETTE_VARIANTS)[number]
+
+/** Classes that aren't tied to a family; they combine with one, e.g. `class: [info-edge; dashed]`. */
+export const PALETTE_UTILITIES = {
+  dashed: { 'stroke-dash': 4 },
+} as const
+
+export type PaletteStyle = Record<string, string | number>
+
+/**
+ * The D2 `style` each palette class resolves to, for one theme variant. Fills,
+ * borders and text all come from the family's own token pairings, so text on a
+ * fill keeps the contrast the DS guarantees for it.
+ *
+ * Neutral is the odd one out: its `background` is the canvas itself and its
+ * `backgroundStrong` is a light grey, so the tint takes the grey and *strong*
+ * goes to the near-black `backgroundStronger`.
+ *
+ * Borders use `borderStrong` (the saturated hue — what makes an outlined zone
+ * read as pink or blue) while connections use `border`, which is the
+ * higher-contrast step against the canvas in both themes: `warning.borderStrong`
+ * is a pale yellow that all but vanishes as a 2px line on white.
+ */
+export function scwPaletteStyles(variant: ThemeVariant): Record<string, PaletteStyle> {
+  const { colors } = UV_THEMES[variant]
+  const styles: Record<string, PaletteStyle> = {}
+
+  for (const family of PALETTE_FAMILIES) {
+    if (family === 'neutral') {
+      const n = colors.neutral
+      styles.neutral = { fill: n.backgroundStrong, stroke: n.borderStrong, 'font-color': n.text }
+      styles['neutral-strong'] = {
+        fill: n.backgroundStronger,
+        stroke: n.borderStronger,
+        'font-color': n.textStronger,
+      }
+      styles['neutral-outline'] = {
+        fill: 'transparent',
+        stroke: n.borderStrong,
+        'stroke-width': 2,
+        'font-color': n.text,
+      }
+      styles['neutral-edge'] = { stroke: n.textWeak, 'font-color': n.text }
+      continue
+    }
+
+    const c = colors[family]
+    styles[family] = { fill: c.background, stroke: c.borderStrong, 'font-color': c.text }
+    styles[`${family}-strong`] = {
+      fill: c.backgroundStrong,
+      stroke: c.borderStrong,
+      'font-color': c.textStrong,
+    }
+    styles[`${family}-outline`] = {
+      fill: 'transparent',
+      stroke: c.borderStrong,
+      'stroke-width': 2,
+      'font-color': c.text,
+    }
+    styles[`${family}-edge`] = { stroke: c.border, 'font-color': c.text }
+  }
+
+  return { ...styles, ...PALETTE_UTILITIES }
+}
+
+/** True for a class that draws a visible border on a container. */
+export function isOutlineClass(name: string): boolean {
+  return name.endsWith('-outline')
+}

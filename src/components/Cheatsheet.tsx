@@ -15,6 +15,15 @@ const ENTRIES: CheatsheetEntry[] = [
     syntax: 'name: Label { icon: scw:<name> }',
     description: 'Attach a Scaleway icon — see the Icons panel for the full list',
   },
+  {
+    syntax: 'name: Label { class: info }',
+    description:
+      'Colour a shape or container: primary, secondary, neutral, info, success, warning, danger',
+  },
+  { syntax: 'class: info-strong', description: 'Solid fill, for emphasis' },
+  { syntax: 'class: info-outline', description: 'Border only, no fill: a zone drawn across other shapes' },
+  { syntax: 'a -> b { class: success-edge }', description: 'Colour a connection, e.g. green "yes" / red "no"' },
+  { syntax: 'class: [info-edge; dashed]', description: 'Combine classes; dashed works on shapes and edges' },
   { syntax: '# comment', description: 'A comment line, ignored by the compiler' },
 ]
 
