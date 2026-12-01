@@ -1,4 +1,4 @@
-import { EXAMPLES, type Example } from '../lib/examples'
+import { EXAMPLES, type Example, REFERENCE_EXAMPLE_IDS } from '../lib/examples'
 
 interface SidebarProps {
   open: boolean
@@ -50,10 +50,16 @@ export function Sidebar({ open, onToggleOpen, currentExampleId, onLoadExample }:
 
       <nav className="min-h-0 flex-1 overflow-y-auto p-1">
         <ul className="space-y-0.25">
-          {EXAMPLES.map((example) => {
+          {EXAMPLES.map((example, index) => {
             const current = example.id === currentExampleId
+            // A rule under the reference example(s), before the diagrams.
+            const lastReference =
+              REFERENCE_EXAMPLE_IDS.has(example.id) && !REFERENCE_EXAMPLE_IDS.has(EXAMPLES[index + 1]?.id)
             return (
-              <li key={example.id}>
+              <li
+                key={example.id}
+                className={lastReference ? 'mb-0.5 border-b border-line-weak pb-0.5' : undefined}
+              >
                 <button
                   type="button"
                   onClick={() => onLoadExample(example)}

@@ -4,8 +4,7 @@ export interface Example {
   code: string
 }
 
-export const EXAMPLES: Example[] = [
-  {
+const PALETTE_EXAMPLE: Example = {
     id: 'color-palette',
     label: 'Color palette (reference)',
     code: `# Every palette class, by family. Apply one with \`class: <name>\`,
@@ -72,15 +71,21 @@ danger: danger {
 
 dashed: dashed {
   class: neutral-outline
-  a: "[primary-outline; dashed]" { class: [primary-outline; dashed] }
-  b: "[info-edge; dashed]" { class: [info-outline; dashed] }
-  a -> b { class: [info-edge; dashed] }
+  outline: primary-outline { class: [primary-outline; dashed] }
+  info: info-outline { class: [info-outline; dashed] }
+  outline -> info: info-edge { class: [info-edge; dashed] }
 }
 `,
-  },
+  }
+
+/**
+ * Every other example, alphabetically — which interleaves the primary-only
+ * diagrams with the ones that use the wider palette.
+ */
+const DIAGRAM_EXAMPLES: Example[] = [
   {
     id: 'hybrid-cloud',
-    label: 'Hybrid cloud (colors)',
+    label: 'Hybrid cloud',
     code: `# Outlined zones (pink / blue) drawn inside one region, the outside
 # world in neutral grey, and private-network links dashed.
 web: Public Web { class: neutral }
@@ -122,7 +127,7 @@ hybrid.private.em2 -- hybrid.vpc { class: [info-edge; dashed] }
   },
   {
     id: 'kapsule-shared-responsibility',
-    label: 'Kapsule: managed vs. your data (colors)',
+    label: 'Kapsule: managed vs. your data',
     code: `# Pink = included in the managed service, blue = your data.
 # Node pools are dashed outlines: they scale, they aren't machines.
 cp: Kubernetes Kapsule Control Plane {
@@ -185,7 +190,7 @@ registry -> gpupool.gpu: Pull & deploy { class: info-edge }
   },
   {
     id: 'serverless-decision-tree',
-    label: 'Which Serverless product? (colors)',
+    label: 'Which Serverless product?',
     code: `# A decision tree: green edges answer "yes", red edges answer "no".
 direction: down
 
@@ -222,7 +227,7 @@ q6 -> products.functions: Yes { class: success-edge }
   },
   {
     id: 'api-routes',
-    label: 'API routes & events (colors)',
+    label: 'API routes & events',
     code: `# Edges coloured by kind of traffic: pink = public API routes,
 # blue = internal events, purple (default) = everything else.
 # External actors are neutral grey.
@@ -268,7 +273,7 @@ data.server -> auth.server: Verify token
   },
   {
     id: 'environments',
-    label: 'Dev / staging / prod (colors)',
+    label: 'Dev / staging / prod',
     code: `# One colour per environment, so the promotion path reads at a glance.
 ci: CI/CD pipeline { icon: scw:application }
 registry: Container Registry { icon: scw:registry }
@@ -305,7 +310,7 @@ prod.k8s -> prod.db
   },
   {
     id: 'disaster-recovery',
-    label: 'Disaster recovery (colors)',
+    label: 'Disaster recovery',
     code: `# Active region in green, standby region in neutral grey,
 # replication dashed in blue, the failover path in red.
 direction: right
@@ -346,7 +351,7 @@ par.s3 -> ams.s3: Bucket replication { class: [info-edge; dashed] }
   },
   {
     id: 'security-zones',
-    label: 'Security zones (colors)',
+    label: 'Security zones',
     code: `# Trust levels as colours: red = exposed to the internet,
 # yellow = filtered edge, green = private.
 direction: right
@@ -683,8 +688,8 @@ data.kafka -> cockpit
 }
 
 storage: Primary Storage { icon: scw:object-storage }
-aws: AWS S3 Backup { icon: https://api.iconify.design/logos:aws-s3.svg }
-k8s: External Kubernetes { icon: https://api.iconify.design/logos:kubernetes.svg }
+aws: AWS S3 Backup { icon: https://api.iconify.design/logos/aws-s3.svg }
+k8s: External Kubernetes { icon: https://api.iconify.design/logos/kubernetes.svg }
 
 vpc.instance -> vpc.db
 vpc.instance -> storage
@@ -692,4 +697,12 @@ storage -> aws
 vpc.instance -> k8s
 `,
   },
+]
+
+/** The palette reference comes first, set apart in the sidebar. */
+export const REFERENCE_EXAMPLE_IDS = new Set([PALETTE_EXAMPLE.id])
+
+export const EXAMPLES: Example[] = [
+  PALETTE_EXAMPLE,
+  ...DIAGRAM_EXAMPLES.toSorted((a, b) => a.label.localeCompare(b.label)),
 ]

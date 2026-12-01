@@ -251,8 +251,9 @@ one per Ultraviolet sentiment, prepended with the rest of the style:
 | `dashed` | dashed stroke | combine with any of the above: `class: [info-edge; dashed]` |
 
 `<family>` is one of `primary`, `secondary`, `neutral`, `info`, `success`, `warning`, `danger`.
-The **Color palette (reference)** example shows every class; the other `(colors)` examples show them
-in context.
+The **Color palette (reference)** example shows every class and sits at the top of the sidebar, set
+apart by a rule; the diagrams below it are listed alphabetically, so the primary-only ones alternate
+with those that use the palette (Hybrid cloud, Kapsule, Security zones, ...).
 
 How it's wired, in `src/lib/scwGraphTheme.ts` (`scwPaletteStyles`) and `d2Config.ts`:
 
