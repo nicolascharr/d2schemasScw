@@ -15,7 +15,7 @@ Sibling project: `scw-mermaid` does the same thing for Mermaid `architecture-bet
 
 - D2 source editor (left, CodeMirror with syntax highlighting) with a live-rendered preview (right)
 - Toolbar: copy source, copy a shareable link, export as SVG or PNG, and a diagram layout panel (sketch mode)
-- A diagram theme picker: Scaleway's own purple-branded theme (default, follows the app's light/dark toggle automatically) or any of D2's ~20 built-in numbered themes
+- One diagram theme, Scaleway's own, which follows the app's light/dark toggle automatically. D2's built-in numbered themes were dropped: they only pulled diagrams away from the brand, and a `dtheme=` param on an older share link is read and ignored
 - App chrome, diagram and editor are all drawn from [`@ultraviolet/themes`](https://www.npmjs.com/package/@ultraviolet/themes) and typeset in Inter — see [Design system](#design-system) and [Fonts](#fonts) below
 - Diagram state (source, theme, sketch mode) is encoded in the URL for sharing. Theme/layout settings are kept out of the editable source itself — they're prepended only at compile time — so the editor stays free of a multi-line color block and "Copy code" gives back a clean diagram (shapes/connections only, not the Scaleway color theme)
 - A colour palette beyond the primary purple — `class: info`, `class: success-edge`, `class: [secondary-outline; dashed]`, ... — drawn from Ultraviolet's neutral, info, success, warning, danger and secondary ramps (see [Colour palette](#colour-palette))
@@ -262,8 +262,7 @@ How it's wired, in `src/lib/scwGraphTheme.ts` (`scwPaletteStyles`) and `d2Config
   zone borders from the saturated `borderStrong`, and connections from `border`, which is the
   higher-contrast step as a 2px line (`warning.borderStrong` is a pale yellow that vanishes on white).
   Neutral is special-cased: its tint is `backgroundStrong` grey and *strong* is `backgroundStronger`.
-- The classes are emitted for every diagram theme, so a diagram that uses them still compiles after
-  switching to a numbered D2 theme. A `classes` block in the user's own source merges with them.
+- A `classes` block in the user's own source merges with these.
 - A container normally loses its outline (`stroke-width: 0`). That explicit field would outrank a
   class, so containers carrying an `*-outline` class are skipped — the first compile pass reads each
   shape's `classes` to know.

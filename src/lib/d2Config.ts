@@ -1,8 +1,6 @@
-import { DEFAULT_DIAGRAM_THEME, type DiagramTheme } from './d2Themes'
 import { SCW_DIAGRAM_GEOMETRY, scwPaletteStyles, scwThemeColors } from './scwGraphTheme'
 
 export interface D2Config {
-  diagramTheme: DiagramTheme
   sketch: boolean
 }
 
@@ -16,7 +14,6 @@ export interface D2Config {
 export const LAYOUT_ENGINE = 'elk'
 
 export const DEFAULT_D2_CONFIG: D2Config = {
-  diagramTheme: DEFAULT_DIAGRAM_THEME,
   sketch: false,
 }
 
@@ -39,10 +36,8 @@ function globbed(attribute: string, value: string | number): string[] {
 }
 
 /**
- * The palette as a D2 `classes` block (see `scwPaletteStyles`). Emitted for
- * every diagram theme, not just Scaleway's, so a diagram that uses
- * `class: info` still compiles after switching to a numbered theme. A
- * `classes` block in the user's own source merges with this one.
+ * The palette as a D2 `classes` block (see `scwPaletteStyles`). A `classes`
+ * block in the user's own source merges with this one.
  */
 function formatPaletteClasses(uiTheme: 'light' | 'dark'): string {
   const classes = Object.entries(scwPaletteStyles(uiTheme)).map(([name, style]) => {
@@ -241,20 +236,16 @@ export function buildConfigPrelude(
 ): string {
   const lines = [`layout-engine: ${LAYOUT_ENGINE}`, `sketch: ${config.sketch}`]
 
-  if (config.diagramTheme === 'scaleway') {
-    lines.push(
-      'theme-id: 0',
-      ...(uiTheme === 'dark' ? ['dark-theme-id: 0'] : []),
-      'theme-overrides: {',
-      formatColors(scwThemeColors('light')),
-      '}',
-      'dark-theme-overrides: {',
-      formatColors(scwThemeColors('dark')),
-      '}',
-    )
-  } else {
-    lines.push(`theme-id: ${config.diagramTheme}`)
-  }
+  lines.push(
+    'theme-id: 0',
+    ...(uiTheme === 'dark' ? ['dark-theme-id: 0'] : []),
+    'theme-overrides: {',
+    formatColors(scwThemeColors('light')),
+    '}',
+    'dark-theme-overrides: {',
+    formatColors(scwThemeColors('dark')),
+    '}',
+  )
 
   return `vars: {
   d2-config: {

@@ -75,7 +75,7 @@ function PrivacyPolicy() {
               . It stays on your device and is never transmitted anywhere.
             </li>
             <li>
-              <strong>Diagram state</strong> (your D2 source, diagram theme, and layout settings) is
+              <strong>Diagram state</strong> (your D2 source, light/dark mode, and layout settings) is
               encoded directly into the page's URL — that's how the "Copy link" feature lets you
               share a diagram. That URL is only ever sent anywhere if you choose to share it
               yourself; we don't collect, log, or have access to it.

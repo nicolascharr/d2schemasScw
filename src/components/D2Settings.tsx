@@ -26,7 +26,7 @@ export function D2Settings({ config, onChange, onClose }: D2SettingsProps) {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => onChange({ ...DEFAULT_D2_CONFIG, diagramTheme: config.diagramTheme })}
+            onClick={() => onChange(DEFAULT_D2_CONFIG)}
             className="text-caption font-medium text-content-weak hover:text-content"
           >
             Reset to defaults

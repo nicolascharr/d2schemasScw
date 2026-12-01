@@ -14,7 +14,6 @@ import { Preview } from "./components/Preview";
 import { Sidebar } from "./components/Sidebar";
 import { Toolbar, type ToolbarPanel } from "./components/Toolbar";
 import { DEFAULT_D2_CONFIG, type D2Config } from "./lib/d2Config";
-import { D2_BUILTIN_THEMES } from "./lib/d2Themes";
 import { discardSavedDiagrams } from "./lib/discardSavedDiagrams";
 import { EXAMPLES, type Example } from "./lib/examples";
 import { renderD2 } from "./lib/renderD2";
@@ -176,43 +175,13 @@ function App() {
       <header className="flex flex-wrap items-center justify-between gap-1 border-b border-line-weak px-2 py-1">
         <h1 className="flex items-center gap-1 text-body-small font-semibold tracking-wide text-content-strong">
           Scaleway D2 Diagram Editor
-          <span className="rounded-circle bg-primary px-1 py-0.25 text-caption font-semibold tracking-wider text-content-primary uppercase">
+          <span className="rounded-default bg-primary px-1 py-0.25 text-caption font-semibold tracking-wider text-content-primary uppercase">
             Beta
           </span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           {/* Core controls — act on the diagram/session itself. */}
           <div className="flex flex-wrap items-center gap-1">
-            <select
-              aria-label="Diagram theme"
-              value={config.diagramTheme}
-              onChange={(e) =>
-                setConfig({
-                  ...config,
-                  diagramTheme:
-                    e.target.value === "scaleway"
-                      ? "scaleway"
-                      : Number(e.target.value),
-                })
-              }
-              className="h-4 rounded-default border border-line bg-neutral px-1 text-caption font-medium text-content-strong hover:bg-neutral-hover"
-            >
-              <option value="scaleway">Scaleway (default)</option>
-              <optgroup label="D2 built-in — light">
-                {D2_BUILTIN_THEMES.filter((t) => !t.dark).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="D2 built-in — dark">
-                {D2_BUILTIN_THEMES.filter((t) => t.dark).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
             <button
               type="button"
               onClick={toggleTheme}
