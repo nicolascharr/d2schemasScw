@@ -185,7 +185,7 @@ export function scwPaletteStyles(variant: ThemeVariant): Record<string, PaletteS
         fill: n.backgroundStrong,
         stroke: n.borderStrong,
         'stroke-width': 2,
-        'font-color': n.backgroundStronger,
+        'font-color': n.textStrong,
       }
       styles['neutral-edge'] = { stroke: n.textWeak, 'font-color': n.text }
       continue
@@ -202,9 +202,9 @@ export function scwPaletteStyles(variant: ThemeVariant): Record<string, PaletteS
       fill: c.background,
       stroke: c.borderStrong,
       'stroke-width': 2,
-      // Labelled in the strong hue, like its border. Warning's strong yellow
-      // is too pale to read on its own tint, so it keeps the DS text colour.
-      'font-color': family === 'warning' ? c.text : c.backgroundStrong,
+      // Labelled in neutral, like the strong variants (dark on this tint in
+      // light mode, light in dark mode) — the colour is carried by the border.
+      'font-color': colors.neutral.textStrong,
     }
     styles[`${family}-edge`] = { stroke: c.border, 'font-color': c.text }
   }

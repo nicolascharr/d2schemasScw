@@ -28,7 +28,7 @@ The editor predefines these D2 classes (don't redefine them, and don't set raw \
 - Families: \`primary\` (purple, the default), \`secondary\` (pink), \`neutral\` (grey), \`info\` (blue), \`success\` (green), \`warning\` (yellow), \`danger\` (red)
 - \`<family>\`: tinted fill — a region or a node set apart (e.g. \`class: neutral\` for external actors like users or the public internet)
 - \`<family>-strong\`: solid fill — emphasis
-- \`<family>-outline\`: tinted fill, coloured border and label in the strong hue — a zone drawn around a group (e.g. "Public cloud" vs "Private cloud")
+- \`<family>-outline\`: tinted fill, coloured border and neutral label — a zone drawn around a group (e.g. "Public cloud" vs "Private cloud")
 - \`<family>-edge\`: coloured connection — e.g. \`success-edge\` for "yes" and \`danger-edge\` for "no" in a decision tree, or one colour per kind of traffic
 - \`dashed\`: dashed stroke, combinable with any of the above
 

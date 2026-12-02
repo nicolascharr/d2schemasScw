@@ -246,7 +246,7 @@ one per Ultraviolet sentiment, prepended with the rest of the style:
 | --- | --- | --- |
 | `<family>` | tinted fill, coloured title | a region (prod / staging), a node set apart (`neutral` for users, the internet) |
 | `<family>-strong` | solid fill, DS-paired text | emphasis |
-| `<family>-outline` | tinted fill, coloured border, label in the strong hue | a zone drawn around a group ("Public cloud" / "Private cloud") |
+| `<family>-outline` | tinted fill, coloured border, neutral label | a zone drawn around a group ("Public cloud" / "Private cloud") |
 | `<family>-edge` | coloured line and label | a kind of traffic, a yes (`success-edge`) / no (`danger-edge`) branch |
 | `dashed` | dashed stroke | combine with any of the above: `class: [info-edge; dashed]` |
 
