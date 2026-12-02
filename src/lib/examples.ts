@@ -12,7 +12,7 @@ const PALETTE_EXAMPLE: Example = {
 #
 #   <family>          tinted fill      a region, or a node set apart
 #   <family>-strong   solid fill       emphasis
-#   <family>-outline  border only      a zone drawn across other shapes
+#   <family>-outline  tint + border    a zone set apart, label in the strong hue
 #   <family>-edge     coloured line    a connection (stroke + label colour)
 #   dashed            dashed stroke    combine with any of the above
 

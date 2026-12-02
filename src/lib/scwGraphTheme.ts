@@ -139,7 +139,7 @@ export type PaletteFamily = (typeof PALETTE_FAMILIES)[number]
  *
  *   <family>           weak tinted fill — a region, or a node set apart
  *   <family>-strong    solid fill with the DS's matching text — emphasis
- *   <family>-outline   no fill, coloured border — a zone drawn over others
+ *   <family>-outline   tinted fill, coloured border and label — a zone set apart
  *   <family>-edge      coloured connection (only stroke + label colour, so it
  *                      is safe on an edge)
  */
@@ -182,10 +182,10 @@ export function scwPaletteStyles(variant: ThemeVariant): Record<string, PaletteS
         'font-color': n.textStronger,
       }
       styles['neutral-outline'] = {
-        fill: 'transparent',
+        fill: n.backgroundStrong,
         stroke: n.borderStrong,
         'stroke-width': 2,
-        'font-color': n.text,
+        'font-color': n.backgroundStronger,
       }
       styles['neutral-edge'] = { stroke: n.textWeak, 'font-color': n.text }
       continue
@@ -199,10 +199,12 @@ export function scwPaletteStyles(variant: ThemeVariant): Record<string, PaletteS
       'font-color': c.textStrong,
     }
     styles[`${family}-outline`] = {
-      fill: 'transparent',
+      fill: c.background,
       stroke: c.borderStrong,
       'stroke-width': 2,
-      'font-color': c.text,
+      // Labelled in the strong hue, like its border. Warning's strong yellow
+      // is too pale to read on its own tint, so it keeps the DS text colour.
+      'font-color': family === 'warning' ? c.text : c.backgroundStrong,
     }
     styles[`${family}-edge`] = { stroke: c.border, 'font-color': c.text }
   }
